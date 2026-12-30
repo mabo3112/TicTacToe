@@ -72,3 +72,13 @@ body {
     margin-top: 5vh;
     visibility: hidden;
 }
+
+#restart-button {
+    background-color: rgb(15, 11, 19);
+    color: white;
+    border: 2px solid white;
+    padding: 10px 20px;
+    font-size: clamp(1rem, 1.5vw, 2rem);
+    cursor: pointer;
+    border-radius: 15px;
+}
