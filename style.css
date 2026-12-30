@@ -1,0 +1,74 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    /* height: 100vh; */
+    background-color: rgb(15, 11, 19);
+    color: white;
+    font-size: clamp(1rem, 2vw , 3rem);
+    font-family: "Open Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 700;
+    font-style: normal;
+    font-variation-settings: "wdth" 100;
+    margin-top: 15px;
+}
+
+#header {
+    display: flex;
+    justify-content: center;
+    
+}
+
+#game-status {
+    display: flex;
+    justify-content: center;
+    margin-top: 10vh;
+    font-size: clamp(1rem, 1.5vw, 2rem);
+}
+
+#game-board {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: center;
+    margin-top: 5vh;
+}
+
+.cell {
+    color: white;
+    height: 10vh;
+    width: 10vh;
+    cursor: pointer;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* -n +3 = 1,2,3 */
+.cell:nth-child(-n + 3) {
+    border-top: none;
+}
+/* 3n + 1 = 1,4,7 */
+.cell:nth-child(3n + 1) {
+    border-left: none;
+}
+/* 3n = 3,6,9 */
+.cell:nth-child(3n) {
+    border-right: none;
+}
+/* n + 7 = 7,8,9 */
+.cell:nth-child(n + 7) {
+    border-bottom: none;
+}
+
+#restart {
+    display: flex;
+    justify-content: center;
+    margin-top: 5vh;
+    visibility: hidden;
+}
