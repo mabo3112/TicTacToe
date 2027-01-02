@@ -3,7 +3,6 @@ const gamestatus = document.getElementById('game-status');
 const gameBoardElement = document.getElementById('game-board');
 const cells = gameBoardElement.querySelectorAll('.cell');
 const restartButton = document.getElementById('restart-button');
-let cellIndex;
 
 let gameRunning = true;
 
@@ -18,26 +17,39 @@ gameBoardElement.addEventListener('click', function(event) {
     cellIndex = Number(cell.dataset.index);
     if (!Number.isInteger(cellIndex) || cellIndex < 0 || cellIndex > 8) return;
     console.log("Cell index:", cellIndex);
-    makeTurn(cellIndex);
+    gameBoard.makeMove(cellIndex);
 });
 
 restartButton.addEventListener('click', function() {
     gameRunning = true;
     restartButton.style.visibility = 'hidden';
-    playGame();
+    gameBoard.resetBoard();
 });
 
 
-function GameBoard(player1, player2) {
+const gameBoard = (() => {
     const board = Array(9).fill(null);
     const getBoard = () => board;
-    const makeMove = (index, player) => {
+    const makeMove = (index) => {
         if (board[index] === null) {
-            board[index] = player.getName();
-            return true;
+            board[index] = players.getCurrentPlayer().getName();
+        } else {
+            return;
         }
-        return false;
-    };
+        drawBoard(index);
+        const winner = gameBoard.checkWinner();
+        if (winner) {
+            console.log("Player " + winner + " wins!");
+            gamestatus.textContent = "Player " + winner + " wins!";
+            endGame(winner);
+        } else if (getBoard().every(cell => cell !== null)) { 
+            endGame(null);
+        } else {
+            players.setCurrentPlayer(players.getCurrentPlayer() === players.getPlayer1() ? players.getPlayer2() : players.getPlayer1());
+            console.log("Current Player: " + players.getCurrentPlayer().getName());
+            gamestatus.textContent = "Current Player: " + players.getCurrentPlayer().getName();
+        }
+    }
     const checkWinner = () => {
         const winningCombinations = [
             [0, 1, 2],
@@ -57,16 +69,16 @@ function GameBoard(player1, player2) {
         }
         return null;
     };
-    const drawBoard = () => {
+    const drawBoard = (index) => {
         console.log("Current Board:");
         console.log(board.slice(0, 3).join(" | "));
         console.log(board.slice(3, 6).join(" | "));
         console.log(board.slice(6, 9).join(" | "));
 
-        if (currentPlayer === player1) {
-            cells[cellIndex].textContent = player1.getName();
+        if (players.getCurrentPlayer() === players.getPlayer1()) {
+            cells[index].textContent = players.getPlayer1().getName();
         } else {
-            cells[cellIndex].textContent = player2.getName();
+            cells[index].textContent = players.getPlayer2().getName();
         }
     };
     const resetBoard = () => {
@@ -74,6 +86,11 @@ function GameBoard(player1, player2) {
             board[i] = null;
             cells[i].textContent = '';
         }
+        console.log("Game started!");
+        console.log("Player 1: " + players.getPlayer1().getName());
+        console.log("Player 2: " + players.getPlayer2().getName());
+        console.log("Player 1: " + players.getPlayer1().getName() + " goes first.");
+        gamestatus.textContent = "Current Player: " + players.getCurrentPlayer().getName();
     };
     const endGame = (winner) => {
         gameRunning = false;
@@ -95,50 +112,34 @@ function GameBoard(player1, player2) {
         resetBoard,
         endGame
     };
-}
+})();
 
 
-function createPlayer(name) {
-    const getName = () => name;
+const players = (() => {
+    const createPlayer = name => ({
+        getName: () => name
+    });
+
+    let player1 = createPlayer("X");
+    let player2 = createPlayer("O");
+    let currentPlayer = player1;
+
     return {
-        getName
-    };
-}
-
-function playGame() {
-gameBoard.resetBoard();
-console.log("Game started!");
-console.log("Player 1: " + player1.getName());
-console.log("Player 2: " + player2.getName());
-console.log("Player 1: " + player1.getName() + " goes first.");
-gamestatus.textContent = "Current Player: " + currentPlayer.getName();
-}
-
-function makeTurn(cellIndex) {
-    if (gameBoard.makeMove(cellIndex, currentPlayer)) {
-        gameBoard.drawBoard();
-        const winner = gameBoard.checkWinner();
-        if (winner) {
-            console.log("Player " + winner + " wins!");
-            gamestatus.textContent = "Player " + winner + " wins!";
-            gameBoard.endGame(winner);
-        } else if (gameBoard.getBoard().every(cell => cell !== null)) { 
-            gameBoard.endGame(null);
-        } else {
-            currentPlayer = currentPlayer === player1 ? player2 : player1;
-            console.log("Current Player: " + currentPlayer.getName());
-            gamestatus.textContent = "Current Player: " + currentPlayer.getName();
+        getPlayer1: () => player1,
+        getPlayer2: () => player2,
+        getCurrentPlayer: () => currentPlayer,
+        setCurrentPlayer: player => {
+            currentPlayer = player;
+        },
+        setPlayers: (name1, name2) => {
+            player1 = createPlayer(name1);
+            player2 = createPlayer(name2);
+            currentPlayer = player1;
         }
-    }
-}
+    };
+})();
 
-
-const player1 = createPlayer('X');
-const player2 = createPlayer('O');
-const gameBoard = GameBoard(player1, player2);
-let currentPlayer = player1;
-
-playGame();
+gameBoard.resetBoard();
 
 
 
